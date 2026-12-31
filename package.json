@@ -1,0 +1,17 @@
+{
+  "name": "nitelite",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A night lamp that switches on in the dark and flips when you tap it.",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@vercel/blob": "3.0.1",
+    "@vercel/functions": "4.0.10"
+  }
+}

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NiteLite</title>
+<meta name="description" content="A night lamp that switches on when the room goes dark, and flips when you tap it. One LDR, one MOSFET, no microcontroller.">
+<meta name="theme-color" content="#0B0A08">
+<meta property="og:title" content="NiteLite">
+<meta property="og:description" content="A night lamp that switches on when the room goes dark, and flips when you tap it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nite-lite.vercel.app/">
+<meta property="og:image" content="https://nite-lite.vercel.app/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://nite-lite.vercel.app/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230B0A08'/%3E%3Cpath d='M16 3a13 13 0 0 1 0 26z' fill='%23FFC21A'/%3E%3Cpath d='M16 3a13 13 0 0 0 0 26' fill='none' stroke='%23F1EBDD' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/bungee.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plex-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script defer src="vendor/three.min.js"></script>
+<script defer src="js/scene.js"></script>
+<script defer src="js/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#touch">Skip to the touch mode</a>
+<canvas id="lamp" aria-label="3D model of NiteLite on its breadboard. Tap the round sensor to switch the lamp."></canvas>
+<div id="names" aria-hidden="true"></div>
+
+<header class="hero stage" id="top" data-shot="hero">
+  <nav aria-label="Sections">
+    <a href="#touch">Touch</a><a href="#dark">Dark</a><a href="#inside">Inside</a><a href="#circuit">Circuit</a><a href="#bench">Bench</a>
+  </nav>
+  <h1 class="word" aria-label="NiteLite"><span class="nite">Nite</span><span class="lite">Lite</span></h1>
+  <div class="intro">
+    <p>A night lamp that switches on when the room goes dark, and flips when you tap it.</p>
+    <p class="mono">One LDR · one MOSFET · no microcontroller</p>
+    <a class="btn" href="#touch">Tap the sensor</a>
+  </div>
+</header>
+
+<main>
+<section class="two solid">
+  <p class="kicker">Two ways in</p>
+  <h2>One sensor.<br>Two switches.</h2>
+  <div class="pair">
+    <a class="card hot" href="#touch">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 22v12M17 19a7 7 0 0 1 14 0v9M11 24v-5a13 13 0 0 1 26 0v11M17 26v8M31 33v3"/></svg>
+      <span class="mono">01 · Touch</span>
+      <b>Tap = toggle</b>
+      <p>Touch the sensor's lead in broad daylight. The lamp comes on and stays on after you let go. Tap again and it's off.</p>
+    </a>
+    <a class="card" href="#dark">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M38 29A15 15 0 1 1 19 10a12 12 0 0 0 19 19z"/></svg>
+      <span class="mono">02 · Dark</span>
+      <b>Dark = on</b>
+      <p>As the room dims, the light sensor's resistance climbs, the gate voltage rises with it, and the lamp lights itself.</p>
+    </a>
+  </div>
+</section>
+
+<section class="stage" id="touch" data-shot="touch">
+  <div class="cap wide">
+    <p class="kicker">01 · Touch mode</p>
+    <h2>Tap the sensor.</h2>
+    <p>It's daylight on the bench, so the lamp is off. Tap the round sensor on the model, or the button here. Then let go and watch.</p>
+    <div class="deck">
+      <button class="tap" id="tap" aria-describedby="gateRead">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 22v12M17 19a7 7 0 0 1 14 0v9M11 24v-5a13 13 0 0 1 26 0v11M17 26v8M31 33v3"/></svg>
+        <span>Tap</span>
+      </button>
+      <div class="gauge" aria-hidden="true">
+        <div class="tube"><i id="fill"></i><b></b></div>
+        <div class="ticks"><span>9 V</span><span class="th">2–4 V<br>threshold</span><span>0 V</span></div>
+      </div>
+      <div class="reads" aria-live="polite">
+        <p class="mono">Gate</p>
+        <p class="num" id="gateRead">0.4 V</p>
+        <p class="led"><i id="dot"></i><span id="lampRead">LED off</span></p>
+      </div>
+    </div>
+    <ol class="steps" id="steps">
+      <li>Your finger touches the gate.</li>
+      <li id="step2">Charge moves onto it.</li>
+      <li>The gate holds it, so the LED stays on.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="stage" data-shot="gate">
+  <div class="cap">
+    <p class="kicker">Where the charge goes</p>
+    <h3>The gate is a tiny bucket with a lid.</h3>
+    <p>The sensor's lead is wired straight to the MOSFET's gate. The gate sits on a layer of oxide so thin and so insulating that it behaves like a 1.5&nbsp;nF capacitor. Put charge on it and the charge has nowhere to go.</p>
+    <p>Fill it past 2 to 4 volts and the transistor conducts, so the LED lights. Your next tap changes the charge again, and it goes dark.</p>
+  </div>
+</section>
+
+<section class="hold solid" id="hold">
+  <p class="kicker">The twist</p>
+  <h2>So why doesn't it leak away?</h2>
+  <p class="lede">On paper it should. Anything wired to the gate drains it, like a hole in that bucket, and how fast depends on the resistance around the gate. Slide it and see how long the lamp would stay lit.</p>
+  <div class="drain">
+    <div class="out">
+      <p class="mono">The lamp stays lit for</p>
+      <p class="big" id="holdT">12 µs</p>
+      <p id="holdSay">Over before a camera flash is.</p>
+      <div class="try"><button class="btn ghost" id="flash">Light it for that long</button><i id="mini" aria-hidden="true"></i></div>
+    </div>
+    <div class="dial">
+      <label for="res" class="mono">Resistance around the gate: <b id="resT">10 kΩ</b></label>
+      <input id="res" type="range" min="0" max="1000" value="67">
+      <div class="marks" role="group" aria-label="Examples">
+        <button data-r="1e4">LDR in daylight<b>10 kΩ</b></button>
+        <button data-r="1e6">LDR in the dark<b>1 MΩ</b></button>
+        <button data-r="1e7">A multimeter<b>10 MΩ</b></button>
+        <button data-r="1e10">A floating gate<b>10 GΩ</b></button>
+      </div>
+      <p class="small">Time for 9 V to fall to a 4 V threshold: t = R × 1.5&nbsp;nF × ln(9/4).</p>
+    </div>
+  </div>
+  <div class="verdict">
+    <p>That's what we found. With the gate left floating, the resistance around it climbs into the gigaohms and the leak all but stops. The charge from a tap sits there for seconds or longer, and a plain night lamp gets a touch switch for free.</p>
+    <dl>
+      <div><dt>You carry charge</dt><dd>Walking, sitting, brushing past things: your body is never quite at 0 V, and it picks up a 50&nbsp;Hz hum from the wiring around you.</dd></div>
+      <div><dt>A tap hands it over</dt><dd>For the moment your finger is on the lead, the gate follows your body's voltage instead of the divider's.</dd></div>
+      <div><dt>The gate keeps the last word</dt><dd>When you let go, the gate holds whatever voltage it had at that instant. High, and the LED stays on. Low, and it stays off.</dd></div>
+      <div><dt>Nothing drains it</dt><dd>A floating gate leaks through gigaohms of oxide, so the state lasts. Tap again and you overwrite it.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="stage" id="dark" data-shot="dark">
+  <div class="cap wide">
+    <p class="kicker">02 · Dark mode</p>
+    <h2>Dim the room.</h2>
+    <p>The light sensor and R1 split the 9 volts between them. In the dark the sensor's resistance climbs, so the gate gets the bigger share.</p>
+    <label class="room" for="room"><span class="mono">Room light</span>
+      <input id="room" type="range" min="0" max="100" value="12">
+      <span class="ends"><i>Daylight</i><i>Pitch dark</i></span>
+    </label>
+    <div class="r1" role="group" aria-label="Value of R1"><span class="mono">R1</span><button data-r1="4700">4.7k</button><button data-r1="10000" aria-pressed="true">10k</button><button data-r1="47000">47k</button><button data-r1="100000">100k</button></div>
+    <div class="eq" aria-live="polite">
+      <p><span class="mono">LDR</span><b id="ldrT">12 kΩ</b></p>
+      <p class="sum">9 V × <i id="eqL">12k</i> ÷ (<i id="eqR">10k</i> + <i id="eqL2">12k</i>) = <strong id="eqV">4.9 V</strong></p>
+      <div class="bar"><i id="vbar"></i><b></b></div>
+      <p class="small" id="autoSay">Past the threshold, so the LED is on.</p>
+    </div>
+  </div>
+</section>
+
+<section class="stage" id="inside" data-shot="apart">
+  <div class="cap">
+    <p class="kicker">Inside</p>
+    <h2>Take it apart.</h2>
+    <p>Six parts on a breadboard. Drag the model sideways to turn it.</p>
+    <label class="pull" for="pull"><span class="mono">Pull apart</span><input id="pull" type="range" min="0" max="100" value="100"></label>
+    <div class="opts"><button id="tNames" aria-pressed="true">Names</button><button id="tSpin" aria-pressed="false">Spin</button></div>
+  </div>
+</section>
+
+<section class="sheet solid" id="circuit">
+  <p class="kicker">Circuit</p>
+  <h2>Five parts, one gate.</h2>
+  <p class="lede">Point at a wire to follow it. Everything hangs off the gate node in the middle: the divider sets it, a tap overrides it, the MOSFET obeys it.</p>
+  <div class="nets" role="group" aria-label="Highlight a connection">
+    <button data-n="v"><i class="v"></i>+9 V</button><button data-n="g"><i class="g"></i>Gate</button><button data-n="d"><i class="d"></i>LED path</button><button data-n="s"><i class="s"></i>Ground</button>
+  </div>
+  <div class="scroller" tabindex="0" role="region" aria-label="Circuit diagram">
+    <svg id="schem" viewBox="0 0 760 440" role="img" aria-label="Circuit. R1 runs from +9 V to the gate node, and the LDR runs from the gate node to ground. The gate node drives the gate of an N-channel MOSFET, and the touch point is the same node. R2 and the LED run from +9 V to the MOSFET's drain, and its source goes to ground.">
+      <g class="w" data-n="v"><path d="M110 50H560"/><path d="M200 50V78"/><path d="M520 50V70"/><circle cx="110" cy="50" r="7"/></g>
+      <g class="w" data-n="g"><path d="M200 162V250H418"/><path d="M200 250V276"/><path d="M200 250H96" class="dash"/><circle cx="200" cy="250" r="7"/><circle cx="96" cy="250" r="11" class="pad"/></g>
+      <g class="w" data-n="a"><path d="M520 140V158"/></g>
+      <g class="w" data-n="d"><path d="M520 196V222H462"/></g>
+      <g class="w" data-n="s"><path d="M110 400H560"/><path d="M200 358V400"/><path d="M462 278H520V400"/><circle cx="110" cy="400" r="7"/></g>
+      <path class="part" d="M200 78l14 7-28 12 28 12-28 12 28 12-28 12 28 12-14 5"/>
+      <rect class="part" x="186" y="276" width="28" height="82" rx="3"/>
+      <path class="part thin" d="M232 300l-14 10m6-12 8 2-2 8M240 322l-14 10m6-12 8 2-2 8"/>
+      <path class="part" d="M520 70l14 7-28 12 28 12-28 12 28 12-28 12 14 3"/>
+      <g id="sLed"><path class="part fill" d="M502 158h36l-18 30z"/><path class="part" d="M500 190h40"/><path class="part thin" d="M546 162l14-8m-6 0 6 0 0 6M548 176l14-8m-6 0 6 0 0 6"/></g>
+      <path class="part" d="M418 222v56"/><path class="part" d="M436 214v16m0 12v16m0 12v16"/><path class="part" d="M436 222h26M436 250h14M436 278h26"/><path class="part fill" d="M440 250l10-6v12z"/>
+      <text x="96" y="44" text-anchor="end">+9 V</text><text x="96" y="405" text-anchor="end">0 V</text>
+      <text x="236" y="120">R1</text><text x="160" y="322" text-anchor="end">LDR</text><text x="556" y="110">R2</text><text x="566" y="190">LED</text>
+      <text x="474" y="256">Q1</text><text x="474" y="276" class="sub">N-MOSFET</text>
+      <text x="404" y="242" class="sub" text-anchor="end">G</text><text x="470" y="216" class="sub">D</text><text x="470" y="296" class="sub">S</text>
+      <text x="96" y="282" text-anchor="middle" class="sub">touch</text><text x="208" y="240" class="sub">gate node</text>
+    </svg>
+  </div>
+  <h3>What you need</h3>
+  <dl class="bom">
+    <div><dt>LDR</dt><dd>CdS light-dependent resistor. A few kΩ in daylight, a megohm or more in the dark.</dd></div>
+    <div><dt>R1</dt><dd>Splits the 9 V with the LDR. A bigger value waits for a darker room.</dd></div>
+    <div><dt>Q1 · N-MOSFET</dt><dd>The switch. A common part like the IRFZ44N turns on between 2 and 4 V at the gate.</dd></div>
+    <div><dt>LED + R2</dt><dd>The lamp, with a resistor to keep its current in check.</dd></div>
+    <div><dt>9 V DC</dt><dd>A bench supply for now. A 9 V battery works too.</dd></div>
+    <div><dt>Breadboard</dt><dd>And a handful of jumper wires. No soldering, no code.</dd></div>
+  </dl>
+</section>
+
+<section class="limits solid">
+  <h2>What it can't do yet.</h2>
+  <dl>
+    <div><dt>Flip on every single tap</dt><dd>How much charge a tap leaves depends on you and the room, so now and then it takes a second tap.</dd></div>
+    <div><dt>Switch cleanly at dusk</dt><dd>Near the threshold the MOSFET is only half on, so the LED fades in and can flicker.</dd></div>
+    <div><dt>Behave the same with every MOSFET</dt><dd>The threshold ranges from 2 to 4 V between parts, so R1 needs tuning for each one.</dd></div>
+    <div><dt>Shrug off static</dt><dd>A charged finger can go past the gate's ±20 V limit. A 12 V Zener from gate to source would guard it.</dd></div>
+  </dl>
+  <h2>What we'd build next.</h2>
+  <p class="big">A touch IC or a toggle flip-flop for a tap that always works. A Schmitt trigger for a clean switch at dusk. A Zener to protect the gate. And a battery, so it becomes a lamp you can carry to bed.</p>
+</section>
+
+<section class="photos solid" id="bench">
+  <p class="kicker">On the bench</p>
+  <h2>The real one.</h2>
+  <div class="row">
+    <figure><img src="img/off.webp" width="800" height="602" loading="lazy" decoding="async" alt="The breadboard in daylight with the yellow LED off, a finger pointing near the sensor"><figcaption><b>Before the tap.</b> Daylight, LED off.</figcaption></figure>
+    <figure><img src="img/touch.webp" width="480" height="361" loading="lazy" decoding="async" alt="A finger touching the sensor's lead and the yellow LED glowing"><figcaption><b>Finger on the lead.</b> LED on.</figcaption></figure>
+    <figure><img src="img/after.webp" width="480" height="282" loading="lazy" decoding="async" alt="The breadboard with no finger near it and the yellow LED still glowing"><figcaption><b>Finger gone.</b> Still on.</figcaption></figure>
+  </div>
+  <div class="more" id="photos" hidden><div class="row"></div><p class="small"></p></div>
+</section>
+</main>
+
+<footer class="end solid">
+  <p class="word small" aria-hidden="true"><span class="nite">Nite</span><span class="lite">Lite</span></p>
+  <div>
+    <p class="team"><b>Swarit Khanang</b><b>Pushpak Rawal</b></p>
+    <p>A first-semester Basic Electrical and Electronics Engineering mini project, December 2026.</p>
+    <p><a href="https://github.com/johnlee-27">Swarit on GitHub</a> · <a href="https://rust-in-peace.vercel.app">Our other build: Rust In Peace</a></p>
+    <p class="src">Numbers: IRFZ44N datasheet (Infineon) for the 2–4 V threshold, 1.47 nF input capacitance and ±20 V gate limit. GL55-series LDR datasheet for light and dark resistance. Body capacitance from the JEDEC JS-001 human body model. The 3D model and the sliders are simulations built from those numbers; the photos are our breadboard.</p>
+  </div>
+</footer>
+</body>
+</html>
