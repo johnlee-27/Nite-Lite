@@ -182,8 +182,9 @@ const Lamp = (() => {
   const proj = new T.Vector3();
   function placeNames() {
     const w = canvas.clientWidth, h = canvas.clientHeight, show = S.names && S.shot === 'apart';
+    if (!show) { if (!S.namesOff) parts.forEach(p => p.el.style.opacity = 0); S.namesOff = true; return; }
+    S.namesOff = false;
     parts.forEach(p => {
-      if (!show) { p.el.style.opacity = 0; return; }
       if (p.obj) proj.copy(p.label).add(p.obj.position); else proj.copy(p.label);
       p.obj ? rig.localToWorld(proj) : 0; proj.project(cam);
       p.el.style.left = ((proj.x + 1) / 2 * w) + 'px'; p.el.style.top = ((1 - proj.y) / 2 * h) + 'px';

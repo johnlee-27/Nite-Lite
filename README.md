@@ -2,9 +2,9 @@
 
 A night lamp that switches on when the room goes dark, and flips when you tap it. One LDR, one MOSFET, no microcontroller.
 
-[![NiteLite: a breadboard night lamp with its yellow LED glowing](public/img/og.jpg)](https://nite-lite.vercel.app)
+[![NiteLite: a breadboard night lamp with its yellow LED glowing](public/img/og.jpg)](https://nitelite-lamp.vercel.app)
 
-**[Open the site](https://nite-lite.vercel.app)** to tap the sensor on the 3D model, dim the room, and take it apart.
+**[Open the site](https://nitelite-lamp.vercel.app)** to tap the sensor on the 3D model, dim the room, and take it apart.
 
 ## Two switches, one gate
 
